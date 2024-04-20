@@ -268,8 +268,7 @@ class GoogleQuery(MultipleResultsQuery):
         else:
             return self.rate_limited_get_for_dev(*args, **kwargs)
 
-    @ratelim.greedy(2500, 60 * 60 * 24)
-    @ratelim.greedy(10, 1)
+    @ratelim.greedy(3000, 60)
     def rate_limited_get_for_dev(self, *args, **kwargs):
         return super(GoogleQuery, self).rate_limited_get(*args, **kwargs)
 
