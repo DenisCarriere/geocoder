@@ -16,6 +16,7 @@ from geocoder.geocodefarm import GeocodeFarmQuery
 from geocoder.geolytica import GeolyticaQuery
 from geocoder.gisgraphy import GisgraphyQuery
 from geocoder.here import HereQuery
+from geocoder.ip2geo import Ip2geoQuery
 from geocoder.ipinfo import IpinfoQuery
 from geocoder.komoot import KomootQuery
 from geocoder.locationiq import LocationIQQuery
@@ -104,6 +105,7 @@ options = {
     },
     'maxmind': {'geocode': MaxmindQuery},
     'ipinfo': {'geocode': IpinfoQuery},
+    'ip2geo': {'geocode': Ip2geoQuery},
     'geonames': {
         'geocode': GeonamesQuery,
         'details': GeonamesDetails,
@@ -659,3 +661,12 @@ def gisgraphy(location, **kwargs):
     :param ``location``: Your search location you want geocoded.
     """
     return get(location, provider='gisgraphy', **kwargs)
+
+
+def ip2geo(location, **kwargs):
+    """ip2geo Provider
+
+    :param ``location``: Your search IP Address you want geocoded.
+    :param ``key``: ip2geo API key (required).
+    """
+    return get(location, provider='ip2geo', **kwargs)
