@@ -320,6 +320,12 @@ class OsmQuery(MultipleResultsQuery):
     _URL = 'https://nominatim.openstreetmap.org/search'
     _RESULT_CLASS = OsmResult
     _KEY_MANDATORY = False
+    _DEFAULT_USER_AGENT = 'geocoder/1.38.1'
+
+    def _build_headers(self, provider_key, **kwargs):
+        return {
+            'User-Agent': kwargs.get('user_agent') or self._DEFAULT_USER_AGENT
+        }
 
     def _build_params(self, location, provider_key, **kwargs):
         # backward compatitibility for 'limit' (now maxRows)
@@ -345,7 +351,7 @@ class OsmQuery(MultipleResultsQuery):
         # else:  do not change self.url, which is cls._URL
 
 
-class OsmQueryDetail(MultipleResultsQuery):
+class OsmQueryDetail(OsmQuery):
     """
     Nominatim
     =========
@@ -358,10 +364,6 @@ class OsmQueryDetail(MultipleResultsQuery):
     """
     provider = 'osm'
     method = 'details'
-
-    _URL = 'https://nominatim.openstreetmap.org/search'
-    _RESULT_CLASS = OsmResult
-    _KEY_MANDATORY = False
 
     def _build_params(self, location, provider_key, **kwargs):
         # backward compatitibility for 'limit' (now maxRows)
@@ -376,16 +378,9 @@ class OsmQueryDetail(MultipleResultsQuery):
             'limit': kwargs.get('maxRows', 1),
         }
         query.update(kwargs)
+        query.pop('user_agent', None)
+        query.pop('headers', None)
         return query
-
-    def _before_initialize(self, location, **kwargs):
-        """ Check if specific URL has not been provided, otherwise, use cls._URL"""
-        url = kwargs.get('url', '')
-        if url.lower() == 'localhost':
-            self.url = 'http://localhost/nominatim/search'
-        elif url:
-            self.url = url
-        # else:  do not change self.url, which is cls._URL
 
 
 if __name__ == '__main__':
