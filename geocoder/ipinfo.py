@@ -82,7 +82,20 @@ class IpinfoQuery(MultipleResultsQuery):
         else:
             self.url = 'http://ipinfo.io/{0}/json'.format(self.location)
 
+    def _catch_errors(self, json_response):
+        error = json_response.get('error')
+        if error:
+            if isinstance(error, dict):
+                self.error = (
+                    error.get('message') or error.get('title') or str(error)
+                )
+            else:
+                self.error = error
+        return self.error
+
     def _adapt_results(self, json_response):
+        if json_response.get('bogon') or not json_response.get('loc'):
+            return []
         return [json_response]
 
 
