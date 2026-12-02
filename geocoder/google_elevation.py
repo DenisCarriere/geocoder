@@ -9,25 +9,31 @@ from geocoder.location import Location
 
 class ElevationResult(OneResult):
 
+    def _parse_json_with_fieldnames(self):
+        super(ElevationResult, self)._parse_json_with_fieldnames()
+        if self.elevation is not None:
+            for key in ('elevation', 'meters', 'feet'):
+                self.json[key] = getattr(self, key)
+
     @property
     def status(self):
-        if self.elevation:
+        if self.elevation is not None:
             return 'OK'
         else:
             return 'ERROR - No Elevation found'
 
     @property
     def ok(self):
-        return bool(self.elevation)
+        return self.elevation is not None
 
     @property
     def meters(self):
-        if self.elevation:
+        if self.elevation is not None:
             return round(self.elevation, 1)
 
     @property
     def feet(self):
-        if self.elevation:
+        if self.elevation is not None:
             return round(self.elevation * 3.28084, 1)
 
     @property
